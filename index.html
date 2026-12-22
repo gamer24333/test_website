@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VoltCore X1 — Next-Gen Wireless Mechanical Keyboard</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            bg: '#06080d',
+            surface: '#0d121c',
+            border: '#1c2436',
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    :root {
+      --accent: #38bdf8;
+      --accent-glow: rgba(56, 189, 248, 0.35);
+      --key-accent: #0ea5e9;
+    }
+    body {
+      background-color: #06080d;
+      color: #f1f5f9;
+      overflow-x: hidden;
+    }
+    .grid-bg {
+      background-image:
+        linear-gradient(to right, rgba(255,255,255,0.03) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255,255,255,0.03) 1px, transparent 1px);
+      background-size: 48px 48px;
+    }
+    .glow-orb {
+      background: radial-gradient(circle, var(--accent-glow) 0%, transparent 70%);
+      transition: background 0.5s ease;
+    }
+    .accent-text { color: var(--accent); transition: color 0.4s ease; }
+    .accent-bg { background-color: var(--accent); transition: background-color 0.4s ease, box-shadow 0.4s ease; }
+    .accent-border { border-color: var(--accent); transition: border-color 0.4s ease; }
+    .accent-shadow { box-shadow: 0 0 35px var(--accent-glow); }
+
+    /* Scroll reveal animation */
+    .reveal {
+      opacity: 0;
+      transform: translateY(24px);
+      transition: opacity 0.7s ease, transform 0.7s ease;
+    }
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Interactive Keyboard Mockup */
+    .keycap {
+      transition: transform 0.12s ease, background-color 0.3s ease, box-shadow 0.3s ease;
+    }
+    .keycap:hover {
+      transform: translateY(2px);
+      box-shadow: 0 0 12px var(--accent-glow);
+    }
+    .keycap-accent {
+      background-color: var(--key-accent);
+      color: #fff;
+      box-shadow: 0 0 18px var(--accent-glow);
+    }
+    @keyframes float {
+      0%, 100% { transform: translateY(0px) rotateX(12deg) rotateZ(-1deg); }
+      50% { transform: translateY(-10px) rotateX(12deg) rotateZ(-1deg); }
+    }
+    .keyboard-float {
+      animation: float 5s ease-in-out infinite;
+      transform-style: preserve-3d;
+    }
+    .glass-card {
+      background: linear-gradient(180deg, rgba(16, 23, 36, 0.85) 0%, rgba(10, 14, 23, 0.92) 100%);
+      backdrop-filter: blur(12px);
+    }
+    .faq-content {
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.35s ease;
+    }
+    .faq-item.open .faq-content {
+      max-height: 220px;
+    }
+    .faq-item.open .faq-icon {
+      transform: rotate(45deg);
+    }
+    .faq-icon {
+      transition: transform 0.25s ease;
+    }
+  </style>
+</head>
+<body class="font-sans antialiased selection:bg-sky-500/30">
+
+  <!-- Navbar -->
+  <header class="fixed top-0 inset-x-0 z-50 border-b border-white/5 bg-[#06080d]/75 backdrop-blur-xl">
+    <div class="max-w-7xl mx-auto px-5 sm:px-8 h-16 flex items-center justify-between">
+      <a href="#" class="flex items-center gap-2.5 group">
+        <div class="w-8 h-8 rounded-lg accent-bg flex items-center justify-center shadow-lg">
+          <svg class="w-5 h-5 text-slate-950" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <span class="font-extrabold tracking-tight text-lg">Volt<span class="accent-text">Core</span></span>
+      </a>
+
+      <nav class="hidden md:flex items-center gap-8 text-sm text-slate-300">
+        <a href="#features" class="hover:text-white transition">Features</a>
+        <a href="#specs" class="hover:text-white transition">Specs</a>
+        <a href="#pricing" class="hover:text-white transition">Editions</a>
+        <a href="#faq" class="hover:text-white transition">FAQ</a>
+      </nav>
+
+      <div class="hidden md:flex items-center gap-3">
+        <a href="#pricing" class="px-4 py-2 rounded-lg text-sm font-semibold text-slate-950 accent-bg hover:opacity-90 transition">
+          Pre-Order Now
+        </a>
+      </div>
+
+      <button id="menuBtn" class="md:hidden p-2 rounded-lg border border-white/10 text-slate-300 hover:text-white" aria-label="Toggle Menu">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" d="M4 6h16M4 12h16M4 18h16"/>
+        </svg>
+      </button>
+    </div>
+
+    <!-- Mobile Menu -->
+    <div id="mobileMenu" class="hidden md:hidden border-t border-white/5 bg-[#090d16] px-5 py-4 space-y-3 text-sm">
+      <a href="#features" class="block text-slate-300 hover:text-white py-1">Features</a>
+      <a href="#specs" class="block text-slate-300 hover:text-white py-1">Specs</a>
+      <a href="#pricing" class="block text-slate-300 hover:text-white py-1">Editions</a>
+      <a href="#faq" class="block text-slate-300 hover:text-white py-1">FAQ</a>
+      <a href="#pricing" class="block text-center mt-2 px-4 py-2.5 rounded-lg font-semibold text-slate-950 accent-bg">Pre-Order Now</a>
+    </div>
+  </header>
+
+  <!-- Hero Section -->
+  <section class="relative pt-32 pb-20 sm:pt-40 sm:pb-28 grid-bg overflow-hidden">
+    <div class="glow-orb absolute -top-24 left-1/2 -translate-x-1/2 w-[700px] h-[500px] rounded-full pointer-events-none opacity-80"></div>
+
+    <div class="relative max-w-7xl mx-auto px-5 sm:px-8 grid lg:grid-cols-2 gap-14 items-center">
+      <!-- Left Copy -->
+      <div class="text-center lg:text-left">
+        <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-white/10 bg-white/5 text-xs font-mono text-slate-300 mb-6">
+          <span class="w-2 h-2 rounded-full accent-bg animate-pulse"></span>
+          BATCH 02 NOW OPEN • 8000HZ WIRELESS
+        </div>
+
+        <h1 class="text-4xl sm:text-6xl font-extrabold tracking-tight leading-[1.08]">
+          Precision Engineered. <br />
+          <span class="accent-text">Zero Latency.</span>
+        </h1>
+
+        <p class="mt-6 text-slate-400 text-base sm:text-lg max-w-xl mx-auto lg:mx-0 leading-relaxed">
+          Meet the <strong class="text-white">VoltCore X1</strong> — a CNC-machined 65% mechanical keyboard with Hall-Effect magnetic switches, gasket mount acoustics, and up to 140 hours of wireless battery life.
+        </p>
+
+        <!-- Color Switcher -->
+        <div class="mt-7 flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-3">
+          <span class="text-xs font-mono uppercase tracking-wider text-slate-400">Finish:</span>
+          <div class="flex items-center gap-2.5 bg-white/5 border border-white/10 p-1.5 rounded-full">
+            <button data-theme="cyan" class="theme-btn flex items-center gap-2 px-3 py-1 rounded-full text-xs font-medium bg-white/10 text-white transition">
+              <span class="w-3 h-3 rounded-full bg-sky-400"></span> Cyber
+            </button>
+            <button data-theme="violet" class="theme-btn flex items-center gap-2 px-3 py-1 rounded-full text-xs font-medium text-slate-400 hover:text-white transition">
+              <span class="w-3 h-3 rounded-full bg-violet-400"></span> Pulse
+            </button>
+            <button data-theme="emerald" class="theme-btn flex items-center gap-2 px-3 py-1 rounded-full text-xs font-medium text-slate-400 hover:text-white transition">
+              <span class="w-3 h-3 rounded-full bg-emerald-400"></span> Matrix
+            </button>
+          </div>
+        </div>
+
+        <!-- CTAs -->
+        <div class="mt-8 flex flex-col sm:flex-row gap-4 justify-center lg:justify-start">
+          <a href="#pricing" class="px-7 py-3.5 rounded-xl font-semibold text-slate-950 accent-bg accent-shadow hover:scale-[1.02] transition">
+            Configure X1 — $149
+          </a>
+          <a href="#features" class="px-7 py-3.5 rounded-xl font-semibold border border-white/15 bg-white/5 hover:bg-white/10 transition">
+            Explore Hardware
+          </a>
+        </div>
+
+        <div class="mt-8 flex items-center justify-center lg:justify-start gap-6 text-xs text-slate-400 font-mono">
+          <span>★ 4.9/5 (2,400+ builds)</span>
+          <span>•</span>
+          <span>Free Worldwide Shipping</span>
+        </div>
+      </div>
+
+      <!-- Right Interactive 3D Keyboard Mockup -->
+      <div class="relative flex items-center justify-center" style="perspective: 1200px;">
+        <div class="glow-orb absolute w-[420px] h-[300px] rounded-full blur-2xl opacity-70"></div>
+
+        <div class="keyboard-float relative w-full max-w-[540px] rounded-2xl p-4 sm:p-5 bg-gradient-to-br from-slate-800 via-slate-900 to-slate-950 border border-white/15 shadow-2xl">
+          <!-- Top aluminum bar -->
+          <div class="flex items-center justify-between mb-3 px-1">
+            <span class="text-[10px] font-mono tracking-widest uppercase text-slate-400">VOLTCORE // X1-HE</span>
+            <div class="flex items-center gap-1.5">
+              <span class="w-1.5 h-1.5 rounded-full accent-bg"></span>
+              <span class="text-[10px] font-mono text-slate-400">8K WIRELESS</span>
+            </div>
+          </div>
+
+          <!-- Key Grid -->
+          <div id="keyboardGrid" class="space-y-1.5 select-none">
+            <!-- Row 1 -->
+            <div class="grid grid-cols-12 gap-1.5">
+              <div class="keycap keycap-accent h-9 rounded-md text-[10px] font-mono font-bold flex items-center justify-center">ESC</div>
+              <div class="keycap h-9 rounded-md bg-slate-800/90 border border-white/5 text-[10px] font-mono text-slate-300 flex items-center justify-center">1</div>
+              <div class="keycap h-9 rounded-md bg-slate-800/90 border border-white/5 text-[10px] font-mono text-slate-300 flex items-center justify-center">2</div>
+              <div class="keycap h-9 rounded-md bg-slate-800/90 border border-white/5 text-[10px] font-mono text-slate-300 flex items-center justify-center">3</div>
+              <div class="keycap h-9 rounded-md bg-slate-800/90 border border-white/5 text-[10px] font-mono text-slate-300 flex items-center justify-center">4</div>
+              <div class="keycap h-9 rounded-md bg-slate-800/90 border border-white/5 text-[10px] font-mono text-slate-300 flex items-center justify-center">5</div>
+              <div class="keycap h-9 rounded-md bg-slate-800/90 border border-white/5 text-[10px] font-mono text-slate-300 flex items-center justify-center">6</div>
+              <div class="keycap h-9 rounded-md bg-slate-800/90 border border-white/5 text-[10px] font-mono text-slate-300 flex items-center justify-center">7</div>
+              <div class="keycap h-9 rounded-md bg-slate-800/90 border border-white/5 text-[10px] font-mono text-slate-300 flex items-center justify-center">8</div>
+              <div class="keycap h-9 rounded-md bg-slate-800/90 border border-white/5 text-[10px] font-mono text-slate-300 flex items-center justify-center">9</div>
+              <div class="keycap h-9 rounded-md bg-slate-800/90 border border-white/5 text-[10px] font-mono text-slate-300 flex items-center justify-center">0</div>
+              <div class="keycap h-9 rounded-md bg-slate-700/80 border border-white/5 text-[9px] font-mono text-slate-300 flex items-center justify-center">DEL</div>
+            </div>
+            <!-- Row 2 -->
+            <div class="grid grid-cols-12 gap-1.5">
+              <div class="keycap col-span-2 h-9 rounded-md bg-slate-700/80 border border-white/5 text-[9px] font-mono text-slate-300 flex items-center justify-center">TAB</div>
+              <div class="keycap h-9 rounded-md bg-slate-800/90 border border-white/5 text-[10px] font-mono text-slate-300 flex items-center justify-center">Q</div>
+              <div class="keycap keycap-accent h-9 rounded-md text-[10px] font-mono font-bold flex items-center justify-center">W</div>
+              <div class="keycap h-9 rounded-md bg-slate-800/90 border border-white/5 text-[10px] font-mono text-slate-300 flex items-center justify-center">E</div>
+              <div class="keycap h-9 rounded-md bg-slate-800/90 border border-white/5 text-[10px] font-mono text-slate-300 flex items-center justify-center">R</div>
+              <div class="keycap h-9 rounded-md bg-slate-800/90 border border-white/5 text-[10px] font-mono text-slate-300 flex items-center justify-center">T</div>
+              <div class="keycap h-9 rounded-md bg-slate-800/90 border border-white/5 text-[10px] font-mono text-slate-300 flex items-center justify-center">Y</div>
+              <div class="keycap h-9 rounded-md bg-slate-800/90 border border-white/5 text-[10px] font-mono text-slate-300 flex items-center justify-center">U</div>
+              <div class="keycap h-9 rounded-md bg-slate-800/90 border border-white/5 text-[10px] font-mono text-slate-300 flex items-center justify-center">I</div>
+              <div class="keycap h-9 rounded-md bg-slate-800/90 border border-white/5 text-[10px] font-mono text-slate-300 flex items-center justify-center">O</div>
+              <div class="keycap h-9 rounded-md bg-slate-800/90 border border-white/5 text-[10px] font-mono text-slate-300 flex items-center justify-center">P</div>
+            </div>
+            <!-- Row 3 -->
+            <div class="grid grid-cols-12 gap-1.5">
+              <div class="keycap col-span-2 h-9 rounded-md bg-slate-700/80 border border-white/5 text-[9px] font-mono text-slate-300 flex items-center justify-center">CAPS</div>
+              <div class="keycap keycap-accent h-9 rounded-md text-[10px] font-mono font-bold flex items-center justify-center">A</div>
+              <div class="keycap keycap-accent h-9 rounded-md text-[10px] font-mono font-bold flex items-center justify-center">S</div>
+              <div class="keycap keycap-accent h-9 rounded-md text-[10px] font-mono font-bold flex items-center justify-center">D</div>
+              <div class="keycap h-9 rounded-md bg-slate-800/90 border border-white/5 text-[10px] font-mono text-slate-300 flex items-center justify-center">F</div>
+              <div class="keycap h-9 rounded-md bg-slate-800/90 border border-white/5 text-[10px] font-mono text-slate-300 flex items-center justify-center">G</div>
+              <div class="keycap h-9 rounded-md bg-slate-800/90 border border-white/5 text-[10px] font-mono text-slate-300 flex items-center justify-center">H</div>
+              <div class="keycap h-9 rounded-md bg-slate-800/90 border border-white/5 text-[10px] font-mono text-slate-300 flex items-center justify-center">J</div>
+              <div class="keycap h-9 rounded-md bg-slate-800/90 border border-white/5 text-[10px] font-mono text-slate-300 flex items-center justify-center">K</div>
+              <div class="keycap col-span-2 h-9 rounded-md keycap-accent text-[9px] font-mono font-bold flex items-center justify-center">ENTER</div>
+            </div>
+            <!-- Row 4 -->
+            <div class="grid grid-cols-12 gap-1.5">
+              <div class="keycap col-span-2 h-9 rounded-md bg-slate-700/80 border border-white/5 text-[9px] font-mono text-slate-300 flex items-center justify-center">SHIFT</div>
+              <div class="keycap h-9 rounded-md bg-slate-800/90 border border-white/5 text-[10px] font-mono text-slate-300 flex items-center justify-center">Z</div>
+              <div class="keycap h-9 rounded-md bg-slate-800/90 border border-white/5 text-[10px] font-mono text-slate-300 flex items-center justify-center">X</div>
+              <div class="keycap h-9 rounded-md bg-slate-800/90 border border-white/5 text-[10px] font-mono text-slate-300 flex items-center justify-center">C</div>
+              <div class="keycap h-9 rounded-md bg-slate-800/90 border border-white/5 text-[10px] font-mono text-slate-300 flex items-center justify-center">V</div>
+              <div class="keycap h-9 rounded-md bg-slate-800/90 border border-white/5 text-[10px] font-mono text-slate-300 flex items-center justify-center">B</div>
+              <div class="keycap h-9 rounded-md bg-slate-800/90 border border-white/5 text-[10px] font-mono text-slate-300 flex items-center justify-center">N</div>
+              <div class="keycap h-9 rounded-md bg-slate-800/90 border border-white/5 text-[10px] font-mono text-slate-300 flex items-center justify-center">M</div>
+              <div class="keycap col-span-3 h-9 rounded-md bg-slate-700/80 border border-white/5 text-[9px] font-mono text-slate-300 flex items-center justify-center">SHIFT</div>
+            </div>
+            <!-- Row 5 -->
+            <div class="grid grid-cols-12 gap-1.5">
+              <div class="keycap col-span-2 h-9 rounded-md bg-slate-700/80 border border-white/5 text-[9px] font-mono text-slate-300 flex items-center justify-center">CTRL</div>
+              <div class="keycap h-9 rounded-md bg-slate-700/80 border border-white/5 text-[9px] font-mono text-slate-300 flex items-center justify-center">ALT</div>
+              <div class="keycap col-span-6 h-9 rounded-md bg-slate-800/95 border border-white/10 text-[9px] font-mono text-slate-500 flex items-center justify-center">VOLTCORE</div>
+              <div class="keycap h-9 rounded-md bg-slate-700/80 border border-white/5 text-[9px] font-mono text-slate-300 flex items-center justify-center">FN</div>
+              <div class="keycap col-span-2 h-9 rounded-md bg-slate-700/80 border border-white/5 text-[9px] font-mono text-slate-300 flex items-center justify-center">← ↑ →</div>
+            </div>
+          </div>
+
+          <!-- Accent bottom lightbar -->
+          <div class="mt-4 h-1 w-full rounded-full accent-bg accent-shadow"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Live Stats Bar -->
+  <section id="specs" class="border-y border-white/5 bg-[#090d16]">
+    <div class="max-w-7xl mx-auto px-5 sm:px-8 py-10 grid grid-cols-2 md:grid-cols-4 gap-8 text-center">
+      <div class="reveal">
+        <div class="text-3xl sm:text-4xl font-extrabold accent-text font-mono">0.125<span class="text-lg">ms</span></div>
+        <div class="text-xs sm:text-sm text-slate-400 mt-1">True Response Time</div>
+      </div>
+      <div class="reveal">
+        <div class="text-3xl sm:text-4xl font-extrabold text-white font-mono">8000<span class="text-lg accent-text">Hz</span></div>
+        <div class="text-xs sm:text-sm text-slate-400 mt-1">Wireless Polling Rate</div>
+      </div>
+      <div class="reveal">
+        <div class="text-3xl sm:text-4xl font-extrabold text-white font-mono">140<span class="text-lg accent-text">h</span></div>
+        <div class="text-xs sm:text-sm text-slate-400 mt-1">Battery Life (RGB Off)</div>
+      </div>
+      <div class="reveal">
+        <div class="text-3xl sm:text-4xl font-extrabold text-white font-mono">0.1<span class="text-lg accent-text">mm</span></div>
+        <div class="text-xs sm:text-sm text-slate-400 mt-1">Adjustable Rapid Trigger</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Features Bento Grid -->
+  <section id="features" class="max-w-7xl mx-auto px-5 sm:px-8 py-24">
+    <div class="text-center max-w-2xl mx-auto mb-16 reveal">
+      <p class="text-xs font-mono uppercase tracking-widest accent-text mb-3">Why VoltCore X1</p>
+      <h2 class="text-3xl sm:text-5xl font-extrabold tracking-tight">Built for competitive speed and daily flow.</h2>
+    </div>
+
+    <div class="grid md:grid-cols-3 gap-6">
+      <div class="reveal glass-card border border-white/10 rounded-2xl p-7 hover:border-white/25 transition group">
+        <div class="w-11 h-11 rounded-xl bg-white/5 border border-white/10 flex items-center justify-center mb-5 accent-text">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <h3 class="text-xl font-bold mb-2">Hall-Effect Rapid Trigger</h3>
+        <p class="text-slate-400 text-sm leading-relaxed">
+          Customize actuation from 0.1mm to 4.0mm per key. Stop and strafe instantaneously with magnetic precision.
+        </p>
+      </div>
+
+      <div class="reveal glass-card border border-white/10 rounded-2xl p-7 hover:border-white/25 transition">
+        <div class="w-11 h-11 rounded-xl bg-white/5 border border-white/10 flex items-center justify-center mb-5 accent-text">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 8h10M7 12h6"/>
+          </svg>
+        </div>
+        <h3 class="text-xl font-bold mb-2">CNC 6063 Aluminum Body</h3>
+        <p class="text-slate-400 text-sm leading-relaxed">
+          Sandblasted and anodized solid metal frame weighing 1.6 kg for zero desk flex and a deep, clean sound profile.
+        </p>
+      </div>
+
+      <div class="reveal glass-card border border-white/10 rounded-2xl p-7 hover:border-white/25 transition">
+        <div class="w-11 h-11 rounded-xl bg-white/5 border border-white/10 flex items-center justify-center mb-5 accent-text">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path d="M5 12.55a11 11 0 0 1 14.08 0M1.42 9a16 16 0 0 1 21.16 0M8.53 16.11a6 6 0 0 1 6.95 0M12 20h.01" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <h3 class="text-xl font-bold mb-2">Tri-Mode Connectivity</h3>
+        <p class="text-slate-400 text-sm leading-relaxed">
+          Switch seamlessly between ultra-low-latency 2.4GHz 8K wireless, Bluetooth 5.3 (3 devices), and braided USB-C.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Editions / Pricing -->
+  <section id="pricing" class="max-w-7xl mx-auto px-5 sm:px-8 py-20">
+    <div class="text-center max-w-2xl mx-auto mb-14 reveal">
+      <p class="text-xs font-mono uppercase tracking-widest accent-text mb-3">Choose Your Setup</p>
+      <h2 class="text-3xl sm:text-5xl font-extrabold tracking-tight">Simple, transparent editions.</h2>
+    </div>
+
+    <div class="grid md:grid-cols-3 gap-7 items-stretch">
+      <!-- Standard -->
+      <div class="reveal glass-card border border-white/10 rounded-2xl p-8 flex flex-col">
+        <h3 class="text-lg font-bold">X1 Standard</h3>
+        <p class="text-sm text-slate-400 mt-1">Everything you need for peak speed.</p>
+        <div class="mt-6 text-4xl font-extrabold">$149</div>
+        <ul class="mt-7 space-y-3 text-sm text-slate-300 flex-1">
+          <li>✓ CNC Aluminum 65% Frame</li>
+          <li>✓ Magnetic Hall-Effect Switches</li>
+          <li>✓ PBT Double-Shot Keycaps</li>
+          <li>✓ 2.4GHz Dongle + Braided Cable</li>
+        </ul>
+        <button data-plan="X1 Standard ($149)" class="order-btn mt-8 w-full py-3 rounded-xl border border-white/15 bg-white/5 hover:bg-white/10 font-semibold text-sm transition">
+          Select Standard
+        </button>
+      </div>
+
+      <!-- Pro (Featured) -->
+      <div class="reveal relative glass-card border-2 accent-border rounded-2xl p-8 flex flex-col accent-shadow">
+        <span class="absolute -top-3.5 left-1/2 -translate-x-1/2 px-3.5 py-1 rounded-full text-[11px] font-mono font-bold uppercase text-slate-950 accent-bg">
+          Most Popular
+        </span>
+        <h3 class="text-lg font-bold">X1 Pro Bundle</h3>
+        <p class="text-sm text-slate-400 mt-1">Tuned acoustics + pro accessories.</p>
+        <div class="mt-6 text-4xl font-extrabold">$189</div>
+        <ul class="mt-7 space-y-3 text-sm text-slate-200 flex-1">
+          <li>✓ Everything in Standard</li>
+          <li>✓ 8000Hz Pro Wireless Receiver</li>
+          <li>✓ Hand-Lubed Magnetic Switches</li>
+          <li>✓ Custom Coiled Aviator Cable</li>
+          <li>✓ Hard-Shell Travel Case</li>
+        </ul>
+        <button data-plan="X1 Pro Bundle ($189)" class="order-btn mt-8 w-full py-3 rounded-xl text-slate-950 accent-bg hover:opacity-90 font-semibold text-sm transition">
+          Reserve Pro Bundle
+        </button>
+      </div>
+
+      <!-- Creator -->
+      <div class="reveal glass-card border border-white/10 rounded-2xl p-8 flex flex-col">
+        <h3 class="text-lg font-bold">X1 Desk Kit</h3>
+        <p class="text-sm text-slate-400 mt-1">Complete minimalist desk upgrade.</p>
+        <div class="mt-6 text-4xl font-extrabold">$239</div>
+        <ul class="mt-7 space-y-3 text-sm text-slate-300 flex-1">
+          <li>✓ Everything in Pro Bundle</li>
+          <li>✓ Stealth Acoustic Desk Mat (XL)</li>
+          <li>✓ Walnut / Aluminum Wrist Rest</li>
+          <li>✓ 2-Year Priority Replacement</li>
+        </ul>
+        <button data-plan="X1 Desk Kit ($239)" class="order-btn mt-8 w-full py-3 rounded-xl border border-white/15 bg-white/5 hover:bg-white/10 font-semibold text-sm transition">
+          Select Desk Kit
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section id="faq" class="max-w-3xl mx-auto px-5 sm:px-8 py-20">
+    <div class="text-center mb-12 reveal">
+      <h2 class="text-3xl sm:text-4xl font-extrabold tracking-tight">Frequently Asked Questions</h2>
+    </div>
+
+    <div class="space-y-3 reveal">
+      <div class="faq-item glass-card border border-white/10 rounded-xl">
+        <button class="faq-toggle w-full px-6 py-4 text-left flex items-center justify-between font-semibold text-sm sm:text-base">
+          Is the software browser-based?
+          <span class="faq-icon accent-text text-xl leading-none">+</span>
+        </button>
+        <div class="faq-content px-6 text-sm text-slate-400">
+          <p class="pb-4">Yes. Configure Rapid Trigger, keymaps, macros, and lighting directly in your browser via WebHID—zero bloatware installs required.</p>
+        </div>
+      </div>
+
+      <div class="faq-item glass-card border border-white/10 rounded-xl">
+        <button class="faq-toggle w-full px-6 py-4 text-left flex items-center justify-between font-semibold text-sm sm:text-base">
+          Does it work on Mac, Windows, and Linux?
+          <span class="faq-icon accent-text text-xl leading-none">+</span>
+        </button>
+        <div class="faq-content px-6 text-sm text-slate-400">
+          <p class="pb-4">Absolutely. A physical switch on the back lets you toggle between Windows/Linux and macOS layouts instantly.</p>
+        </div>
+      </div>
+
+      <div class="faq-item glass-card border border-white/10 rounded-xl">
+        <button class="faq-toggle w-full px-6 py-4 text-left flex items-center justify-between font-semibold text-sm sm:text-base">
+          When does Batch 02 ship?
+          <span class="faq-icon accent-text text-xl leading-none">+</span>
+        </button>
+        <div class="faq-content px-6 text-sm text-slate-400">
+          <p class="pb-4">All pre-orders ship within 7–10 business days via tracked express shipping from our EU and US warehouses.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="border-t border-white/5 bg-[#05070b] py-10">
+    <div class="max-w-7xl mx-auto px-5 sm:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500">
+      <div class="font-semibold text-slate-300">VoltCore<span class="accent-text">Gear</span> — Concept Demo</div>
+      <div>Showcase project built by <span class="text-slate-300 font-medium">Devloop Studio</span></div>
+    </div>
+  </footer>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-6 right-6 z-50 translate-y-24 opacity-0 transition-all duration-300 px-5 py-3.5 rounded-xl glass-card border border-white/15 shadow-2xl flex items-center gap-3 text-sm">
+    <span class="w-2.5 h-2.5 rounded-full accent-bg"></span>
+    <span id="toastText">Added to pre-order!</span>
+  </div>
+
+  <script>
+    // Mobile menu
+    const menuBtn = document.getElementById('menuBtn');
+    const mobileMenu = document.getElementById('mobileMenu');
+    menuBtn.addEventListener('click', () => mobileMenu.classList.toggle('hidden'));
+
+    // Theme / Color switcher
+    const themes = {
+      cyan:    { accent: '#38bdf8', glow: 'rgba(56, 189, 248, 0.35)', key: '#0284c7' },
+      violet:  { accent: '#a78bfa', glow: 'rgba(167, 139, 250, 0.35)', key: '#7c3aed' },
+      emerald: { accent: '#34d399', glow: 'rgba(52, 211, 153, 0.35)', key: '#059669' },
+    };
+    document.querySelectorAll('.theme-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const t = themes[btn.dataset.theme];
+        document.documentElement.style.setProperty('--accent', t.accent);
+        document.documentElement.style.setProperty('--accent-glow', t.glow);
+        document.documentElement.style.setProperty('--key-accent', t.key);
+
+        document.querySelectorAll('.theme-btn').forEach(b => {
+          b.classList.remove('bg-white/10', 'text-white');
+          b.classList.add('text-slate-400');
+        });
+        btn.classList.add('bg-white/10', 'text-white');
+        btn.classList.remove('text-slate-400');
+      });
+    });
+
+    // Scroll reveal
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) entry.target.classList.add('visible');
+      });
+    }, { threshold: 0.12 });
+    document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+    // FAQ accordion
+    document.querySelectorAll('.faq-toggle').forEach(btn => {
+      btn.addEventListener('click', () => {
+        btn.parentElement.classList.toggle('open');
+      });
+    });
+
+    // Toast feedback for pre-order buttons
+    const toast = document.getElementById('toast');
+    const toastText = document.getElementById('toastText');
+    let toastTimer;
+    document.querySelectorAll('.order-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        toastText.textContent = `Demo: Selected ${btn.dataset.plan}`;
+        toast.classList.remove('translate-y-24', 'opacity-0');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          toast.classList.add('translate-y-24', 'opacity-0');
+        }, 3000);
+      });
+    });
+  </script>
+</body>
+</html>
