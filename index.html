@@ -105,6 +105,21 @@
       border: 2px solid #050505;
     }
 
+    /* Besserer Kontrast für kleine Monospace-Labels */
+    .text-neutral-500 { color: #8c8c8c !important; }
+    .text-neutral-600 { color: #9a9a9a !important; }
+
+    /* Live Key-Highlight für Blueprint-SVG */
+    #blueprintSvg rect {
+      transition: fill 0.12s ease, stroke 0.12s ease, filter 0.12s ease;
+    }
+    #blueprintSvg rect.key-active {
+      fill: var(--accent) !important;
+      fill-opacity: 1 !important;
+      stroke: #ffffff !important;
+      filter: drop-shadow(0 0 8px var(--accent));
+    }
+
     /* Scroll Reveal */
     .reveal {
       opacity: 0;
@@ -172,11 +187,11 @@
       </nav>
 
       <div class="flex items-center gap-3">
-        <!-- Farb-Umschalter direkt in der Navbar -->
-        <div class="hidden sm:flex items-center gap-1.5 border border-white/10 rounded-full px-2 py-1 bg-white/[0.03]">
-          <button data-accent="#FF4D00" data-soft="rgba(255,77,0,0.18)" title="Signal Orange" class="swatch w-3.5 h-3.5 rounded-full bg-[#FF4D00] ring-2 ring-white/60 transition"></button>
-          <button data-accent="#CCFF00" data-soft="rgba(204,255,0,0.15)" title="Acid Lime" class="swatch w-3.5 h-3.5 rounded-full bg-[#CCFF00] opacity-60 hover:opacity-100 transition"></button>
-          <button data-accent="#E5E5E5" data-soft="rgba(229,229,229,0.14)" title="Raw Silver" class="swatch w-3.5 h-3.5 rounded-full bg-[#E5E5E5] opacity-60 hover:opacity-100 transition"></button>
+        <!-- Farb-Umschalter im Industrial-Look -->
+        <div class="hidden sm:flex items-center gap-1.5 border border-white/15 rounded-sm px-1.5 py-1 bg-white/[0.03]">
+          <button data-accent="#FF4D00" data-soft="rgba(255,77,0,0.18)" title="Signal Orange" class="swatch w-3.5 h-3.5 rounded-[2px] border border-white/30 bg-[#FF4D00] ring-2 ring-white/60 transition"></button>
+          <button data-accent="#CCFF00" data-soft="rgba(204,255,0,0.15)" title="Acid Lime" class="swatch w-3.5 h-3.5 rounded-[2px] border border-white/30 bg-[#CCFF00] opacity-60 hover:opacity-100 transition"></button>
+          <button data-accent="#E5E5E5" data-soft="rgba(229,229,229,0.14)" title="Raw Silver" class="swatch w-3.5 h-3.5 rounded-[2px] border border-white/30 bg-[#E5E5E5] opacity-60 hover:opacity-100 transition"></button>
         </div>
 
         <a href="#editions" class="px-4 py-2 rounded-md text-[11px] font-bold uppercase tracking-wider accent-bg hover:opacity-90 transition">
@@ -209,9 +224,9 @@
           <a href="#editions" class="px-7 py-3.5 rounded-md font-bold text-xs uppercase tracking-widest accent-bg hover:opacity-90 transition">
             Reserve Unit — $149
           </a>
-          <a href="#actuation" class="px-7 py-3.5 rounded-md font-bold text-xs uppercase tracking-widest border border-white/15 bg-[#0b0b0b] hover:border-white/40 transition">
+          <button id="testSensorBtn" type="button" class="px-7 py-3.5 rounded-md font-bold text-xs uppercase tracking-widest border border-white/15 bg-[#0b0b0b] hover:border-white/40 transition cursor-pointer">
             Test Magnetic Sensor
-          </a>
+          </button>
         </div>
 
         <div class="mt-10 pt-6 border-t border-white/[0.07] grid grid-cols-3 gap-4 max-w-md text-[11px] text-neutral-500">
@@ -244,7 +259,7 @@
               <span>W: 312.4 MM</span>
               <span>H: 18.2 MM</span>
             </div>
-            <svg viewBox="0 0 320 110" class="w-full h-auto">
+            <svg id="blueprintSvg" viewBox="0 0 320 110" class="w-full h-auto">
               <!-- Outer CNC Frame -->
               <rect x="4" y="4" width="312" height="102" rx="10" fill="#0d0d0d" stroke="rgba(255,255,255,0.22)" stroke-width="1.5"/>
               <!-- Accent side indicator -->
@@ -296,7 +311,7 @@
             </svg>
             <div class="flex justify-between text-[9px] text-neutral-600 mt-3">
               <span>LAYOUT: 65% ANSI/ISO</span>
-              <span>SN: VC01-EU-042</span>
+              <span id="sensorReadout" class="accent-color font-semibold">PRESS ANY KEY // 0.0 mm</span>
             </div>
           </div>
 
@@ -577,6 +592,46 @@
     document.querySelectorAll('.faq-btn').forEach(btn => {
       btn.addEventListener('click', () => btn.parentElement.classList.toggle('open'));
     });
+
+    // Interaktiver Magnetic-Sensor-Test (Button + echte Tastatur)
+    const blueprintSvg = document.getElementById('blueprintSvg');
+    const sensorReadout = document.getElementById('sensorReadout');
+    const testSensorBtn = document.getElementById('testSensorBtn');
+    const keyRects = blueprintSvg ? Array.from(blueprintSvg.querySelectorAll('g rect')) : [];
+
+    function pulseKey(rect, label, depthMm) {
+      if (!rect) return;
+      rect.classList.add('key-active');
+      sensorReadout.textContent = `${label} // ${depthMm} mm`;
+      setTimeout(() => rect.classList.remove('key-active'), 220);
+    }
+
+    // Echte Tasten auf deiner Tastatur leuchten im Blueprint auf
+    window.addEventListener('keydown', (e) => {
+      if (!keyRects.length || e.target.tagName === 'INPUT') return;
+      const idx = (e.key.toUpperCase().charCodeAt(0) * 7) % keyRects.length;
+      const depth = (0.1 + (Math.random() * 0.4)).toFixed(1);
+      const keyName = e.key === ' ' ? 'SPACE' : e.key.toUpperCase().slice(0, 6);
+      pulseKey(keyRects[idx], `KEY ${keyName}`, depth);
+    });
+
+    // Klick auf "TEST MAGNETIC SENSOR" spielt eine schnelle Sensor-Sequenz ab
+    if (testSensorBtn) {
+      testSensorBtn.addEventListener('click', () => {
+        const card = document.getElementById('tiltCard');
+        if (card) card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        const sequence = [0, 14, 24, 25, 26, 32, 16, 10, 2];
+        sequence.forEach((keyIdx, i) => {
+          setTimeout(() => {
+            const depth = (0.1 + (i % 4) * 0.1).toFixed(1);
+            pulseKey(keyRects[keyIdx % keyRects.length], 'SCANNING', depth);
+          }, i * 110);
+        });
+        setTimeout(() => {
+          sensorReadout.textContent = 'TRIGGER READY // 0.1 mm';
+        }, sequence.length * 110 + 180);
+      });
+    }
 
     // Toast
     const toast = document.getElementById('toast');
